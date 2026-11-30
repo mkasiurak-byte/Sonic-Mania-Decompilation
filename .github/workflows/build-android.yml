@@ -18,15 +18,24 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Download libogg and libtheora
+      - name: Clone libogg and libtheora
         run: |
           mkdir -p dependencies/RSDKv5/dependencies/android
           cd dependencies/RSDKv5/dependencies/android
-          curl -L https://xiph.org -o libogg.tar.gz
-          tar -xzf libogg.tar.gz && mv libogg-1.3.5 libogg
-          curl -L https://xiph.org -o libtheora.tar.gz
-          tar -xzf libtheora.tar.gz && mv libtheora-1.1.1 libtheora
-          rm -f libogg.tar.gz libtheora.tar.gz
+          git clone --depth 1 --branch v1.3.5 https://github.com libogg
+          git clone --depth 1 --branch v1.1.1 https://github.com libtheora
+          cat << 'EOF' > libogg/include/ogg/config_types.h
+          #ifndef __CONFIG_TYPES_H__
+          #define __CONFIG_TYPES_H__
+          #include <stdint.h>
+          typedef int16_t ogg_int16_t;
+          typedef uint16_t ogg_uint16_t;
+          typedef int32_t ogg_int32_t;
+          typedef uint32_t ogg_uint32_t;
+          typedef int64_t ogg_int64_t;
+          typedef uint64_t ogg_uint64_t;
+          #endif
+          EOF
 
       - name: Link Game directory
         run: |
